@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Analysis</title>
+    <style>
+        :root {
+            --primary-color: #60a5fa;
+            --primary-dark: #3b82f6;
+            --primary-light: #93c5fd;
+            --secondary-color: #9ca3af;
+            --accent-color: #fbbf24;
+            --success-color: #34d399;
+            --warning-color: #fbbf24;
+            --error-color: #f87171;
+            --background-primary: #0f172a;
+            --background-secondary: #1e293b;
+            --background-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --border-color: #475569;
+            --shadow-light: rgba(0, 0, 0, 0.3);
+            --shadow-medium: rgba(0, 0, 0, 0.4);
+            --shadow-dark: rgba(0, 0, 0, 0.5);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            line-height: 1.7;
+            color: var(--text-primary);
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--background-primary) 0%, var(--background-secondary) 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            background: var(--background-secondary);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px var(--shadow-medium), 0 10px 10px -5px var(--shadow-light);
+            border: 1px solid var(--border-color);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 3px solid var(--primary-color);
+            background: linear-gradient(135deg, var(--background-tertiary) 0%, var(--background-secondary) 100%);
+            border-radius: 12px;
+            padding: 30px;
+        }
+
+        h1 {
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--accent-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        h2 {
+            color: var(--text-primary);
+            margin-top: 40px;
+            margin-bottom: 20px;
+            padding: 15px 20px;
+            background: var(--background-tertiary);
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-color);
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        h3 {
+            color: var(--primary-light);
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        h4 {
+            color: var(--text-secondary);
+            margin-top: 25px;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .toc {
+            background: linear-gradient(135deg, var(--background-tertiary) 0%, var(--background-secondary) 100%);
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 40px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 15px -3px var(--shadow-light);
+        }
+
+        .toc h2 {
+            margin-top: 0;
+            margin-bottom: 25px;
+            background: none;
+            border: none;
+            padding: 0;
+            color: var(--text-primary);
+            font-size: 1.75rem;
+            text-align: center;
+        }
+
+        .toc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .toc-section {
+            background: var(--background-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .toc-section:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--shadow-medium);
+            border-color: var(--primary-color);
+        }
+
+        .toc-section h3 {
+            color: var(--text-primary);
+            margin: 0 0 15px 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 8px;
+        }
+
+        .toc-section ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .toc-section li {
+            margin: 8px 0;
+        }
+
+        .toc-section a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            display: block;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+            border-left: 3px solid transparent;
+        }
+
+        .toc-section a:hover {
+            background: var(--background-tertiary);
+            color: var(--primary-light);
+            border-left-color: var(--primary-color);
+            transform: translateX(5px);
+        }
+
+        .toc .toc-level-1 {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .toc .toc-level-2 {
+            margin-left: 15px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .toc .toc-level-3 {
+            margin-left: 30px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .toc .toc-level-4 {
+            margin-left: 45px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        code {
+            background: var(--background-tertiary);
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Monaco', 'Courier New', monospace;
+            color: var(--accent-color);
+            font-size: 0.9em;
+            border: 1px solid var(--border-color);
+            font-weight: 500;
+        }
+
+        pre {
+            background: var(--background-primary);
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            box-shadow: inset 0 2px 4px var(--shadow-light);
+        }
+
+        pre code {
+            background: transparent;
+            padding: 0;
+            color: var(--text-secondary);
+            border: none;
+            font-size: 0.85rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            font-size: 0.9rem;
+            background: var(--background-secondary);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px var(--shadow-light);
+            border: 1px solid var(--border-color);
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 15px 12px;
+            text-align: left;
+        }
+
+        th {
+            background: var(--background-tertiary);
+            color: var(--text-primary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+
+        tr:nth-child(even) {
+            background: rgba(51, 65, 85, 0.3);
+        }
+
+        tr:hover {
+            background: rgba(96, 165, 250, 0.2);
+            transform: scale(1.002);
+            transition: all 0.2s ease;
+        }
+
+        .section {
+            margin-bottom: 50px;
+            padding: 25px;
+            background: var(--background-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 4px var(--shadow-light);
+        }
+
+        .priority-high {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(239, 68, 68, 0.05) 100%);
+            border-left: 4px solid var(--error-color);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .priority-medium {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(245, 158, 11, 0.05) 100%);
+            border-left: 4px solid var(--warning-color);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .priority-low {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.05) 100%);
+            border-left: 4px solid var(--success-color);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+            transition: all 0.3s ease;
+            font-weight: 600;
+            z-index: 1000;
+        }
+
+        .back-to-top:hover {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-color) 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(37, 99, 235, 0.4);
+        }
+
+        ul {
+            padding-left: 25px;
+        }
+
+        li {
+            margin: 8px 0;
+            color: var(--text-secondary);
+        }
+
+        p {
+            color: var(--text-secondary);
+            margin: 12px 0;
+        }
+
+        strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        em {
+            color: var(--accent-color);
+            font-style: italic;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .toc-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .back-to-top {
+                bottom: 20px;
+                right: 20px;
+                padding: 12px 16px;
+            }
+        }
+
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--background-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 id="top">Code Analysis</h1>
+            <p><em>Comprehensive analysis of code smells and improvement suggestions</em></p>
+        </div>
+
+        <div class="toc">
+            <h2>Table of Contents</h2>
+            <div class="toc-grid">
+                <div class="toc-section">
+                    <h3>🚀 Project Overview</h3>
+                    <ul>
+                        <li><a href="#project-overview" class="toc-level-1">Project Overview</a></li>
+                        <li><a href="#main-goals" class="toc-level-2">Main Goals</a></li>
+                        <li><a href="#api-capabilities" class="toc-level-2">API Capabilities</a></li>
+                        <li><a href="#project-overview-purpose" class="toc-level-1">Project Purpose</a></li>
+                    </ul>
+                </div>
+                
+                <div class="toc-section">
+                    <h3>🐛 Code Issues</h3>
+                    <ul>
+                        <li><a href="#initial-code-smells" class="toc-level-1">Initial Code Smells</a></li>
+                        <li><a href="#code-smells-found" class="toc-level-1">Detailed Code Smells</a></li>
+                        <li><a href="#accountservice-smells" class="toc-level-2">AccountService.cs</a></li>
+                        <li><a href="#priceplancomparator-smells" class="toc-level-2">PricePlanComparator</a></li>
+                        <li><a href="#meterreading-smells" class="toc-level-2">MeterReading</a></li>
+                        <li><a href="#priceplanservice-smells" class="toc-level-2">PricePlanService</a></li>
+                        <li><a href="#startup-smells" class="toc-level-2">Startup.cs</a></li>
+                    </ul>
+                </div>
+
+                <div class="toc-section">
+                    <h3>🏗️ Architecture Issues</h3>
+                    <ul>
+                        <li><a href="#additional-improvement-areas" class="toc-level-1">Improvement Areas</a></li>
+                        <li><a href="#architecture-design-issues" class="toc-level-2">Architecture & Design</a></li>
+                        <li><a href="#business-logic-issues" class="toc-level-2">Business Logic</a></li>
+                        <li><a href="#security-compliance-issues" class="toc-level-2">Security & Compliance</a></li>
+                        <li><a href="#performance-scalability-issues" class="toc-level-2">Performance & Scalability</a></li>
+                        <li><a href="#testing-quality-issues" class="toc-level-2">Testing & Quality</a></li>
+                    </ul>
+                </div>
+
+                <div class="toc-section">
+                    <h3>✨ Clean Code Solutions</h3>
+                    <ul>
+                        <li><a href="#clean-code-suggestions" class="toc-level-1">Clean Code Suggestions</a></li>
+                        <li><a href="#better-class-method-names" class="toc-level-2">Better Naming</a></li>
+                        <li><a href="#better-variable-names" class="toc-level-2">Variable Names</a></li>
+                        <li><a href="#best-coding-practices" class="toc-level-1">Best Practices</a></li>
+                        <li><a href="#input-validation" class="toc-level-2">Input Validation</a></li>
+                        <li><a href="#use-dtos" class="toc-level-2">DTOs Usage</a></li>
+                        <li><a href="#error-handling" class="toc-level-2">Error Handling</a></li>
+                    </ul>
+                </div>
+
+                <div class="toc-section">
+                    <h3>🎯 Design Patterns</h3>
+                    <ul>
+                        <li><a href="#design-pattern-suggestions" class="toc-level-1">Design Patterns</a></li>
+                        <li><a href="#repository-pattern" class="toc-level-2">Repository Pattern</a></li>
+                        <li><a href="#strategy-pattern" class="toc-level-2">Strategy Pattern</a></li>
+                        <li><a href="#factory-pattern" class="toc-level-2">Factory Pattern</a></li>
+                        <li><a href="#result-pattern" class="toc-level-2">Result Pattern</a></li>
+                    </ul>
+                </div>
+
+                <div class="toc-section">
+                    <h3>🧪 Testing Strategy</h3>
+                    <ul>
+                        <li><a href="#unit-testing-suggestions" class="toc-level-1">Unit Testing</a></li>
+                        <li><a href="#test-structure-aaa" class="toc-level-2">AAA Pattern</a></li>
+                        <li><a href="#controller-testing-mocks" class="toc-level-2">Controller Testing</a></li>
+                        <li><a href="#integration-testing" class="toc-level-2">Integration Testing</a></li>
+                    </ul>
+                </div>
+
+                <div class="toc-section">
+                    <h3>📋 Implementation Plan</h3>
+                    <ul>
+                        <li><a href="#summary-improvements" class="toc-level-1">Summary of Improvements</a></li>
+                        <li><a href="#immediate-priority" class="toc-level-2">🔴 Critical Priority</a></li>
+                        <li><a href="#high-priority" class="toc-level-2">🟠 High Priority</a></li>
+                        <li><a href="#medium-priority" class="toc-level-2">🟡 Medium Priority</a></li>
+                        <li><a href="#low-priority" class="toc-level-2">🟢 Low Priority</a></li>
+                    </ul>
+                </div>
+
+                <div class="toc-section">
+                    <h3>🚀 Future Enhancements</h3>
+                    <ul>
+                        <li><a href="#architecture-improvements" class="toc-level-1">Architecture</a></li>
+                        <li><a href="#devops-infrastructure" class="toc-level-1">DevOps & Infrastructure</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2 id="project-overview">Project Overview</h2>
+            <p>This is a sample energy usage API for a fictional town called PowerDale. Each house has a smart meter that records how much electricity is used. There are three energy suppliers, and each charges different rates.</p>
+
+            <h3 id="main-goals">Main Goals</h3>
+            <p>The project helps users:</p>
+            <ul>
+                <li>Record their electricity usage from their smart meters</li>
+                <li>Compare how much they would pay with each supplier</li>
+                <li>Get recommendations for the cheapest supplier based on their usage</li>
+            </ul>
+
+            <h3 id="api-capabilities">API Capabilities</h3>
+            <p>The project provides an API with endpoints to:</p>
+            <ul>
+                <li>Store new electricity readings</li>
+                <li>Get stored readings for a smart meter</li>
+                <li>Compare costs across all suppliers</li>
+                <li>Recommend the cheapest suppliers</li>
+            </ul>
+            <p>You can build, test, and run the project using .NET 8.0. The API is designed to help users find the best energy plan for their needs.</p>
+        </div>
+
+        <div class="section">
+            <h2 id="initial-code-smells">Initial Code Smells Identified</h2>
+
+            <h3>1. <strong>Hardcoded Data</strong></h3>
+            <ul>
+                <li>User, Smart Meter ID, and Power Supplier mappings are hardcoded in the documentation and likely in the code</li>
+                <li>This makes it hard to scale or update users/suppliers</li>
+            </ul>
+
+            <h3>2. <strong>Magic Strings</strong></h3>
+            <ul>
+                <li>Supplier names like <code>"DrEvilsDarkEnergy"</code>, <code>"TheGreenEco"</code>, and <code>"PowerForEveryone"</code> are used as magic strings in API responses</li>
+                <li>This can lead to typos and inconsistencies</li>
+            </ul>
+
+            <h3>3. <strong>Lack of Input Validation</strong></h3>
+            <ul>
+                <li>The API examples do not mention any validation for input data</li>
+                <li>No checking if <code>smartMeterId</code> exists, or if readings are valid numbers and times</li>
+            </ul>
+
+            <h3>4. <strong>No Authentication or Authorization</strong></h3>
+            <ul>
+                <li>There is no mention of authentication or authorization</li>
+                <li>Anyone can post or read data for any smart meter</li>
+            </ul>
+
+            <h3>5. <strong>Inconsistent Naming</strong></h3>
+            <ul>
+                <li>Supplier names use different formats: <code>"Dr Evil's Dark Energy"</code> (with spaces and apostrophe) in the table</li>
+                <li>But <code>"DrEvilsDarkEnergy"</code> (no spaces, no apostrophe) in API responses</li>
+            </ul>
+
+            <h3>6. <strong>No Error Handling Examples</strong></h3>
+            <ul>
+                <li>The documentation only shows successful responses</li>
+                <li>No examples of error responses (e.g., invalid meter ID, malformed request)</li>
+            </ul>
+
+            <h3>7. <strong>Implicit Data Relationships</strong></h3>
+            <ul>
+                <li>The relationship between users, meters, and suppliers is only described in the README</li>
+                <li>Not properly modeled in the API or data structures</li>
+            </ul>
+
+            <h3>8. <strong>No Units in API</strong></h3>
+            <ul>
+                <li>The API returns readings and costs, but does not specify units in the response</li>
+                <li>Missing units like kW, currency symbols</li>
+            </ul>
+
+            <h3>9. <strong>No Pagination or Filtering</strong></h3>
+            <ul>
+                <li>For endpoints that could return many readings, there is no mention of pagination or filtering</li>
+                <li>Could lead to performance issues with large datasets</li>
+            </ul>
+
+            <h3>10. <strong>No API Versioning</strong></h3>
+            <ul>
+                <li>The API endpoints are not versioned</li>
+                <li>This can cause issues as the API evolves</li>
+            </ul>
+
+            <h3>11. <strong>No Rate Limiting or Abuse Protection</strong></h3>
+            <ul>
+                <li>There is no mention of rate limiting or protection against abuse</li>
+                <li>API could be overwhelmed by excessive requests</li>
+            </ul>
+
+            <h3>12. <strong>No Data Privacy or Security Considerations</strong></h3>
+            <ul>
+                <li>Anyone can access any smart meter's data</li>
+                <li>This is a significant privacy concern</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2 id="project-overview-purpose">Project Overview and Purpose</h2>
+            <p>This is a <strong>JOI Energy API</strong> that helps customers in PowerDale (a small town) find the best electricity price plan based on their smart meter usage data. The system:</p>
+            <ul>
+                <li>Collects electricity readings from smart meters</li>
+                <li>Compares costs across different energy suppliers</li>
+                <li>Recommends the cheapest price plans</li>
+                <li>Helps customers make informed decisions about energy suppliers</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2 id="code-smells-found">1. Code Smells Found</h2>
+
+            <h3 id="accountservice-smells"><strong>AccountService.cs</strong></h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Code Smell</th>
+                        <th>Location</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Primitive Obsession</strong></td>
+                        <td>Class</td>
+                        <td>Uses <code>Dictionary&lt;string, string&gt;</code> instead of proper domain models</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Null Return</strong></td>
+                        <td><code>GetPricePlanIdForSmartMeterId</code></td>
+                        <td>Returns <code>null</code> instead of using Optional pattern</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Poor Error Handling</strong></td>
+                        <td><code>GetPricePlanIdForSmartMeterId</code></td>
+                        <td>No exception handling or meaningful error messages</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Tight Coupling</strong></td>
+                        <td>Constructor</td>
+                        <td>Directly depends on Dictionary, making it hard to test/mock</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3 id="priceplancomparator-smells"><strong>PricePlanComparatorController.cs</strong></h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Code Smell</th>
+                        <th>Location</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Long Method Names</strong></td>
+                        <td><code>CalculatedCostForEachPricePlan</code>, <code>RecommendCheapestPricePlans</code></td>
+                        <td>Verbose, non-RESTful naming</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Magic Strings</strong></td>
+                        <td>Constants</td>
+                        <td><code>PRICE_PLAN_ID_KEY</code>, <code>PRICE_PLAN_COMPARISONS_KEY</code> used as magic strings</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Inconsistent Return Types</strong></td>
+                        <td>Both methods</td>
+                        <td>Mix of <code>ObjectResult</code> and different object types</td>
+                    </tr>
+                    <tr>
+                        <td><strong>No Input Validation</strong></td>
+                        <td>Both methods</td>
+                        <td>Missing validation for <code>smartMeterId</code> and <code>limit</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Fat Controller</strong></td>
+                        <td>Class</td>
+                        <td>Business logic mixed with controller logic</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3 id="meterreading-smells"><strong>MeterReadingController.cs</strong></h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Code Smell</th>
+                        <th>Location</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Misleading Error Message</strong></td>
+                        <td><code>Post</code> method</td>
+                        <td>Returns "Internal Server Error" for bad requests</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Poor Method Names</strong></td>
+                        <td><code>Post</code>, <code>GetReading</code></td>
+                        <td>Generic names don't describe functionality</td>
+                    </tr>
+                    <tr>
+                        <td><strong>No HTTP Status Codes</strong></td>
+                        <td>Both methods</td>
+                        <td>Returns <code>ObjectResult</code> instead of proper HTTP status codes</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Inconsistent Response Format</strong></td>
+                        <td><code>Post</code> method</td>
+                        <td>Returns <code>"{}"</code> as string instead of proper object</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3 id="priceplanservice-smells"><strong>PricePlanService.cs</strong></h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Code Smell</th>
+                        <th>Location</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Unused Interface</strong></td>
+                        <td>Line 10</td>
+                        <td><code>Debug</code> interface declared but never used</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Poor Method Names</strong></td>
+                        <td><code>calculateAverageReading</code>, <code>calculateTimeElapsed</code>, <code>calculateCost</code></td>
+                        <td>Should follow C# naming conventions (PascalCase)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Long Method Name</strong></td>
+                        <td><code>GetConsumptionCostOfElectricityReadingsForEachPricePlan</code></td>
+                        <td>Extremely verbose method name</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Potential Division by Zero</strong></td>
+                        <td><code>calculateTimeElapsed</code></td>
+                        <td>No check for zero time elapsed</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Missing Null Checks</strong></td>
+                        <td>Constructor</td>
+                        <td>No validation for null parameters</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3 id="startup-smells"><strong>Startup.cs</strong></h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Code Smell</th>
+                        <th>Location</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Service Locator Anti-pattern</strong></td>
+                        <td><code>ConfigureServices</code></td>
+                        <td>Using <code>IServiceProvider</code> instead of proper DI</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Hardcoded Configuration</strong></td>
+                        <td>Price plan setup</td>
+                        <td>All price plans hardcoded in code</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Magic Numbers</strong></td>
+                        <td>Generator call</td>
+                        <td><code>Generate(20)</code> - magic number without explanation</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Deprecated API</strong></td>
+                        <td><code>UseMvc()</code></td>
+                        <td>Using deprecated MVC configuration</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3 id="general-project-smells"><strong>General Project Code Smells</strong></h3>
+            <ul>
+                <li><strong>Hardcoded Data</strong>: User, Smart Meter ID, and Power Supplier mappings are hardcoded</li>
+                <li><strong>Magic Strings</strong>: Supplier names like <code>"DrEvilsDarkEnergy"</code> are used as magic strings</li>
+                <li><strong>Lack of Input Validation</strong>: No validation for input data in API endpoints</li>
+                <li><strong>No Authentication/Authorization</strong>: Anyone can access any smart meter's data</li>
+                <li><strong>Inconsistent Naming</strong>: Different formats for supplier names across documentation and code</li>
+                <li><strong>No Error Handling Examples</strong>: Documentation only shows successful responses</li>
+                <li><strong>No Units in API</strong>: Responses don't specify units (kW, currency)</li>
+                <li><strong>No Pagination</strong>: Endpoints that could return many readings lack pagination</li>
+                <li><strong>No API Versioning</strong>: Endpoints are not versioned</li>
+                <li><strong>Missing Logging</strong>: No structured logging throughout the application</li>
+                <li><strong>In-Memory Data Storage</strong>: Using dictionaries instead of proper data persistence</li>
+                <li><strong>No Configuration Management</strong>: Hardcoded values instead of configuration files</li>
+                <li><strong>Missing Health Checks</strong>: No health check endpoints for monitoring</li>
+                <li><strong>No CORS Configuration</strong>: Missing Cross-Origin Resource Sharing setup</li>
+                <li><strong>Inconsistent Exception Handling</strong>: No global exception handling strategy</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2 id="additional-improvement-areas">Additional Improvement Areas</h2>
+
+            <h3 id="architecture-design-issues"><strong>Architecture & Design Issues</strong></h3>
+
+            <h4><strong>1. Lack of Layered Architecture</strong></h4>
+            <ul>
+                <li>No clear separation between presentation, business, and data layers</li>
+                <li>Controllers directly interact with services without proper abstraction</li>
+                <li>Missing domain layer with business rules</li>
+            </ul>
+
+            <h4><strong>2. Missing Configuration Management</strong></h4>
+            <ul>
+                <li>All settings hardcoded in <code>Startup.cs</code></li>
+                <li>No environment-specific configurations</li>
+                <li>No secrets management for sensitive data</li>
+            </ul>
+
+            <h4><strong>3. In-Memory Data Storage</strong></h4>
+            <ul>
+                <li>Using <code>Dictionary</code> collections for data storage</li>
+                <li>No data persistence between application restarts</li>
+                <li>Not suitable for production environments</li>
+            </ul>
+
+            <h4><strong>4. Poor Dependency Injection</strong></h4>
+            <ul>
+                <li>Using Service Locator anti-pattern in <code>Startup.cs</code></li>
+                <li>Registering concrete types instead of interfaces where appropriate</li>
+                <li>No scoped lifetime management for data services</li>
+            </ul>
+
+            <h4><strong>5. Missing Infrastructure Concerns</strong></h4>
+            <ul>
+                <li>No health check endpoints</li>
+                <li>No metrics or monitoring capabilities</li>
+                <li>No structured logging implementation</li>
+                <li>Missing CORS configuration</li>
+                <li>No request/response middleware</li>
+            </ul>
+
+            <h3 id="business-logic-issues"><strong>Business Logic Issues</strong></h3>
+
+            <h4><strong>6. Calculation Logic Problems</strong></h4>
+            <ul>
+                <li>Potential division by zero in time calculations</li>
+                <li>No handling for edge cases (empty readings, negative values)</li>
+                <li>Missing business rule validations</li>
+                <li>No support for different time zones</li>
+            </ul>
+
+            <h4><strong>7. Domain Model Limitations</strong></h4>
+            <ul>
+                <li>Anemic domain models (just data containers)</li>
+                <li>Missing business logic in domain objects</li>
+                <li>No value objects for important concepts</li>
+                <li>Poor encapsulation of business rules</li>
+            </ul>
+
+            <h3 id="security-compliance-issues"><strong>Security & Compliance Issues</strong></h3>
+
+            <h4><strong>8. Security Vulnerabilities</strong></h4>
+            <ul>
+                <li>No input sanitization</li>
+                <li>Missing request size limits</li>
+                <li>No SQL injection protection (though not using SQL)</li>
+                <li>No CSRF protection</li>
+                <li>Missing security headers</li>
+            </ul>
+
+            <h4><strong>9. Data Privacy Issues</strong></h4>
+            <ul>
+                <li>No data encryption at rest or in transit</li>
+                <li>Missing audit trails</li>
+                <li>No data retention policies</li>
+                <li>No GDPR compliance considerations</li>
+            </ul>
+
+            <h3 id="performance-scalability-issues"><strong>Performance & Scalability Issues</strong></h3>
+
+            <h4><strong>10. Performance Problems</strong></h4>
+            <ul>
+                <li>No caching strategy</li>
+                <li>Inefficient LINQ operations in calculations</li>
+                <li>No asynchronous operations</li>
+                <li>Missing connection pooling (for future database)</li>
+                <li>No batch processing for large datasets</li>
+            </ul>
+
+            <h4><strong>11. Scalability Limitations</strong></h4>
+            <ul>
+                <li>Single-threaded data operations</li>
+                <li>No horizontal scaling support</li>
+                <li>Missing load balancing considerations</li>
+                <li>No distributed caching</li>
+            </ul>
+
+            <h3 id="testing-quality-issues"><strong>Testing & Quality Issues</strong></h3>
+
+            <h4><strong>12. Test Coverage Problems</strong></h4>
+            <ul>
+                <li>Incomplete test coverage</li>
+                <li>Missing integration tests</li>
+                <li>No performance tests</li>
+                <li>Missing contract tests for APIs</li>
+                <li>No end-to-end tests</li>
+            </ul>
+
+            <h4><strong>13. Code Quality Issues</strong></h4>
+            <ul>
+                <li>Inconsistent coding standards</li>
+                <li>Missing code documentation</li>
+                <li>No static code analysis</li>
+                <li>Missing code metrics tracking</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2 id="clean-code-suggestions">2. Clean Code Suggestions</h2>
+
+            <h3 id="better-class-method-names"><strong>Better Class and Method Names</strong></h3>
+
+<pre><code>namespace JOIEnergy.Services
+{
+    public class SmartMeterAccountService : ISmartMeterAccountService
+    {
+        private readonly Dictionary&lt;string, string&gt; _meterToPlanMapping;
+
+        public SmartMeterAccountService(Dictionary&lt;string, string&gt; meterToPlanMapping) 
+        {
+            _meterToPlanMapping = meterToPlanMapping ?? throw new ArgumentNullException(nameof(meterToPlanMapping));
+        }
+
+        public string FindPricePlanFor(string meterId) 
+        {
+            if (string.IsNullOrWhiteSpace(meterId))
+                throw new ArgumentException("Meter ID cannot be null or empty", nameof(meterId));
+                
+            return _meterToPlanMapping.TryGetValue(meterId, out var planId) ? planId : null;
+        }
+    }
+}</code></pre>
+
+<pre><code>[Route("price-plans")]
+public class PricePlansController : ControllerBase
+{
+    private readonly IPricePlanService _pricePlanService;
+    private readonly ISmartMeterAccountService _accountService;
+
+    [HttpGet("compare-all/{smartMeterId}")]
+    public IActionResult GetAllComparisons(string smartMeterId)
+    {
+        // Validation and logic
+    }
+
+    [HttpGet("recommend/{smartMeterId}")]
+    public IActionResult GetRecommendations(string smartMeterId, int? limit = null)
+    {
+        // Validation and logic
+    }
+}</code></pre>
+
+            <h3 id="better-variable-names"><strong>Better Variable Names</strong></h3>
+
+<pre><code>// Instead of: costPerPricePlan
+var planCostComparisons = _pricePlanService.GetConsumptionCostOfElectricityReadingsForEachPricePlan(smartMeterId);
+
+// Instead of: consumptionForPricePlans
+var costByPlan = _pricePlanService.GetConsumptionCostOfElectricityReadingsForEachPricePlan(smartMeterId);
+
+// Instead of: recommendations
+var sortedPlans = costByPlan.OrderBy(plan => plan.Value);</code></pre>
+        </div>
+
+        <div class="section">
+            <h2 id="best-coding-practices">3. Best Coding Practices Suggestions</h2>
+
+            <h3 id="input-validation"><strong>Input Validation</strong></h3>
+<pre><code>private IActionResult ValidateSmartMeterId(string smartMeterId)
+{
+    if (string.IsNullOrWhiteSpace(smartMeterId))
+        return BadRequest("Smart meter ID is required");
+        
+    if (!IsValidMeterIdFormat(smartMeterId))
+        return BadRequest("Invalid smart meter ID format");
+        
+    return null; // Valid
+}</code></pre>
+
+            <h3 id="use-dtos"><strong>Use DTOs for Responses</strong></h3>
+<pre><code>public class PricePlanComparisonDto
+{
+    public string CurrentPlanId { get; set; }
+    public Dictionary&lt;string, decimal&gt; PlanComparisons { get; set; }
+}
+
+public class PricePlanRecommendationDto
+{
+    public string PlanId { get; set; }
+    public decimal EstimatedCost { get; set; }
+}</code></pre>
+
+            <h3 id="error-handling"><strong>Error Handling</strong></h3>
+<pre><code>[HttpGet("compare-all/{smartMeterId}")]
+public IActionResult GetAllComparisons(string smartMeterId)
+{
+    try
+    {
+        var validation = ValidateSmartMeterId(smartMeterId);
+        if (validation != null) return validation;
+
+        var comparisons = _pricePlanService.GetComparisons(smartMeterId);
+        if (!comparisons.Any())
+            return NotFound($"No data found for smart meter: {smartMeterId}");
+
+        return Ok(comparisons);
+    }
+    catch (Exception ex)
+    {
+        _logger.LogError(ex, "Error comparing price plans for meter {MeterId}", smartMeterId);
+        return StatusCode(500, "Internal server error");
+    }
+}</code></pre>
+        </div>
+
+        <div class="section">
+            <h2 id="design-pattern-suggestions">4. Design Pattern Suggestions</h2>
+
+            <h3 id="repository-pattern"><strong>Repository Pattern</strong></h3>
+<pre><code>public interface ISmartMeterRepository
+{
+    Task&lt;SmartMeter&gt; GetByIdAsync(string meterId);
+    Task&lt;IEnumerable&lt;ElectricityReading&gt;&gt; GetReadingsAsync(string meterId);
+}</code></pre>
+
+            <h3 id="strategy-pattern"><strong>Strategy Pattern for Price Plans</strong></h3>
+<pre><code>public interface IPricePlanStrategy
+{
+    decimal CalculateCost(IEnumerable&lt;ElectricityReading&gt; readings);
+}
+
+public class StandardPricePlan : IPricePlanStrategy
+{
+    public decimal CalculateCost(IEnumerable&lt;ElectricityReading&gt; readings) { /* logic */ }
+}</code></pre>
+
+            <h3 id="factory-pattern"><strong>Factory Pattern for Services</strong></h3>
+<pre><code>public interface IPricePlanServiceFactory
+{
+    IPricePlanStrategy CreatePricePlan(PricePlanType type);
+}</code></pre>
+
+            <h3 id="result-pattern"><strong>Result Pattern (Instead of Null Returns)</strong></h3>
+<pre><code>public class Result&lt;T&gt;
+{
+    public bool IsSuccess { get; }
+    public T Value { get; }
+    public string Error { get; }
+    
+    public static Result&lt;T&gt; Success(T value) => new Result&lt;T&gt;(true, value, null);
+    public static Result&lt;T&gt; Failure(string error) => new Result&lt;T&gt;(false, default, error);
+}</code></pre>
+        </div>
+
+        <div class="section">
+            <h2 id="unit-testing-suggestions">5. Unit Testing Suggestions</h2>
+
+            <h3 id="test-structure-aaa"><strong>Test Structure with AAA Pattern</strong></h3>
+<pre><code>[TestClass]
+public class SmartMeterAccountServiceTests
+{
+    private SmartMeterAccountService _service;
+    private Dictionary&lt;string, string&gt; _testData;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        // Arrange
+        _testData = new Dictionary&lt;string, string&gt;
+        {
+            { "smart-meter-0", "plan-1" },
+            { "smart-meter-1", "plan-2" }
+        };
+        _service = new SmartMeterAccountService(_testData);
+    }
+
+    [TestMethod]
+    public void FindPricePlanFor_ValidMeterId_ReturnsCorrectPlan()
+    {
+        // Arrange
+        var meterId = "smart-meter-0";
+
+        // Act
+        var result = _service.FindPricePlanFor(meterId);
+
+        // Assert
+        Assert.AreEqual("plan-1", result);
+    }
+
+    [TestMethod]
+    public void FindPricePlanFor_InvalidMeterId_ReturnsNull()
+    {
+        // Arrange
+        var meterId = "invalid-meter";
+
+        // Act
+        var result = _service.FindPricePlanFor(meterId);
+
+        // Assert
+        Assert.IsNull(result);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void FindPricePlanFor_NullMeterId_ThrowsException()
+    {
+        // Act
+        _service.FindPricePlanFor(null);
+    }
+}</code></pre>
+
+            <h3 id="controller-testing-mocks"><strong>Controller Testing with Mocks</strong></h3>
+<pre><code>[TestClass]
+public class PricePlansControllerTests
+{
+    private Mock&lt;IPricePlanService&gt; _mockPricePlanService;
+    private Mock&lt;ISmartMeterAccountService&gt; _mockAccountService;
+    private PricePlansController _controller;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        _mockPricePlanService = new Mock&lt;IPricePlanService&gt;();
+        _mockAccountService = new Mock&lt;ISmartMeterAccountService&gt;();
+        _controller = new PricePlansController(_mockPricePlanService.Object, _mockAccountService.Object);
+    }
+
+    [TestMethod]
+    public void GetAllComparisons_ValidMeterId_ReturnsOkResult()
+    {
+        // Arrange
+        var meterId = "smart-meter-0";
+        var expectedComparisons = new Dictionary&lt;string, decimal&gt; { { "plan-1", 100.0m } };
+        _mockPricePlanService.Setup(s => s.GetComparisons(meterId)).Returns(expectedComparisons);
+
+        // Act
+        var result = _controller.GetAllComparisons(meterId);
+
+        // Assert
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+    }
+}</code></pre>
+
+            <h3 id="integration-testing"><strong>Integration Testing</strong></h3>
+<pre><code>[TestClass]
+public class PricePlansIntegrationTests
+{
+    private TestServer _server;
+    private HttpClient _client;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        var builder = new WebHostBuilder()
+            .UseStartup&lt;TestStartup&gt;();
+        _server = new TestServer(builder);
+        _client = _server.CreateClient();
+    }
+
+    [TestMethod]
+    public async Task GetComparisons_ValidRequest_ReturnsSuccessStatusCode()
+    {
+        // Act
+        var response = await _client.GetAsync("/price-plans/compare-all/smart-meter-0");
+
+        // Assert
+        response.EnsureSuccessStatusCode();
+        var content = await response.Content.ReadAsStringAsync();
+        Assert.IsNotNull(content);
+    }
+}</code></pre>
+        </div>
+
+        <div class="section">
+            <h2 id="summary-improvements">Summary of Improvements Needed</h2>
+
+            <div class="priority-high">
+                <h3 id="immediate-priority"><strong>Immediate Priority (Critical)</strong></h3>
+                <ol>
+                    <li><strong>Implement proper error handling</strong> and validation</li>
+                    <li><strong>Add input validation and sanitization</strong></li>
+                    <li><strong>Extract business logic</strong> from controllers to services</li>
+                    <li><strong>Apply SOLID principles</strong> (especially Single Responsibility)</li>
+                    <li><strong>Use DTOs</strong> for API responses</li>
+                    <li><strong>Implement authentication and authorization</strong></li>
+                    <li><strong>Add structured logging</strong> for debugging and monitoring</li>
+                </ol>
+            </div>
+
+            <div class="priority-high">
+                <h3 id="high-priority"><strong>High Priority (Important)</strong></h3>
+                <ol start="8">
+                    <li><strong>Use proper domain models</strong> instead of primitive types</li>
+                    <li><strong>Add comprehensive unit and integration tests</strong></li>
+                    <li><strong>Implement proper dependency injection</strong> patterns</li>
+                    <li><strong>Add API documentation</strong> with Swagger/OpenAPI</li>
+                    <li><strong>Standardize error response format</strong></li>
+                    <li><strong>Add health check endpoints</strong></li>
+                    <li><strong>Implement configuration management</strong></li>
+                </ol>
+            </div>
+
+            <div class="priority-medium">
+                <h3 id="medium-priority"><strong>Medium Priority (Beneficial)</strong></h3>
+                <ol start="15">
+                    <li><strong>Implement pagination</strong> for endpoints that return collections</li>
+                    <li><strong>Add API versioning</strong></li>
+                    <li><strong>Include units in API responses</strong></li>
+                    <li><strong>Add caching strategy</strong> for better performance</li>
+                    <li><strong>Implement proper layered architecture</strong></li>
+                    <li><strong>Add CORS configuration</strong></li>
+                </ol>
+            </div>
+
+            <div class="priority-low">
+                <h3 id="low-priority"><strong>Low Priority (Nice to Have)</strong></h3>
+                <ol start="21">
+                    <li><strong>Add performance monitoring and metrics</strong></li>
+                    <li><strong>Implement data persistence</strong> (database)</li>
+                    <li><strong>Add asynchronous operations</strong> where appropriate</li>
+                    <li><strong>Implement security headers</strong> and CSRF protection</li>
+                    <li><strong>Add contract testing</strong> and end-to-end tests</li>
+                    <li><strong>Implement code quality tools</strong> (static analysis, code metrics)</li>
+                </ol>
+            </div>
+
+            <h3 id="architecture-improvements"><strong>Architecture Improvements</strong></h3>
+            <ul>
+                <li><strong>Implement Clean Architecture</strong> with proper layer separation</li>
+                <li><strong>Add Domain-Driven Design</strong> patterns where appropriate</li>
+                <li><strong>Use Repository and Unit of Work</strong> patterns for data access</li>
+                <li><strong>Implement CQRS</strong> for read/write separation if needed</li>
+                <li><strong>Add Event Sourcing</strong> for audit trails if required</li>
+            </ul>
+
+            <h3 id="devops-infrastructure"><strong>DevOps & Infrastructure</strong></h3>
+            <ul>
+                <li><strong>Add CI/CD pipeline</strong> configurations</li>
+                <li><strong>Implement Docker</strong> containerization</li>
+                <li><strong>Add environment-specific</strong> configurations</li>
+                <li><strong>Implement secrets management</strong></li>
+                <li><strong>Add automated testing</strong> in the pipeline</li>
+            </ul>
+
+            <p>These changes will make the code more maintainable, testable, secure, scalable, and follow industry best practices.</p>
+        </div>
+    </div>
+
+    <a href="#top" class="back-to-top">↑ Back to Top</a>
+</body>
+</html>
